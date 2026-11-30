@@ -372,6 +372,7 @@ def environment():
 
 def run_all():
     results={'interpolation':interpolation_experiment(),'least_squares':least_squares_experiment(),'differentiation':differentiation_experiment(),'network':network_experiment()}
+    results['integration']={'trapezoid':results['differentiation']['trapezoid']}
     (ROOT/'实验结果.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n')
     (ROOT/'环境版本.json').write_text(json.dumps(environment(),ensure_ascii=False,indent=2)+'\n')
     return results
@@ -424,3 +425,8 @@ def revision_checks():
     w=np.ones(m+1);w[[0,-1]]=.5;G=V.T@(w[:,None]*V)
     assert np.max(abs(G-np.diag(np.diag(G))))<1e-12
     return dict(simpson_powers_0_to_3=simpson,trapezoid_scale_ratio=float(e10/e1),central_value=float(central),central_signed_error=float(central-exact),F_value=float(f(x)),ulp_at_x=float(np.spacing(x)),increment_1e_16_swallowed=bool(x+1e-16==x),lebesgue=rows,piecewise_linear=piece,nonuniform_quadratic_check=True,weighted_gram_off_diagonal=float(np.max(abs(G-np.diag(np.diag(G))))))
+
+
+def integration_experiment():
+    """Compatibility entry for integration-only evidence."""
+    return {"trapezoid": differentiation_experiment()["trapezoid"]}
